@@ -63,7 +63,7 @@ docker run -p 8501:8501 --env-file .env -v $(pwd)/chroma_store:/app/chroma_store
 ## 🧠 Design Decisions (Crucial)
 
 ### 🔹 Chunking Strategy
-- **Chunk Size:** 450 characters
+- **Chunk Size:** 250 characters
 - **Overlap:** 80 characters
 - **Why:** This balance ensures that each chunk captures coherent market insights (sentences and metrics) while maintaining overlap to avoid cutting important context mid-sentence. Larger chunks reduce retrieval accuracy, and smaller ones cause information loss.
 
@@ -72,11 +72,11 @@ docker run -p 8501:8501 --env-file .env -v $(pwd)/chroma_store:/app/chroma_store
 - **Why:** This model provides a strong tradeoff between semantic accuracy and computational efficiency. It’s small, fast, and widely used for document-level similarity search. For a local offline setup, it avoids API costs while maintaining robust contextual understanding.
 
 ### 🔹 Vector Database
-- **Chosen DB:** **ChromaDB (PersistentClient)**
+- **Chosen DB:** **ChromaDB**
 - **Why:**
   - Natively supports embeddings and metadata storage.
   - Compatible with modern RAG pipelines.
-  - Provides persistence via DuckDB backend (so vectors remain even after shutdowns).
+  - Provides persistence via SQLlite3.
   - Simple Pythonic API for creating, upserting, and querying.
 
 ### 🔹 Data Extraction Prompt
