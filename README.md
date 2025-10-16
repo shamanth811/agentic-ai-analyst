@@ -150,8 +150,5 @@ print(json.dumps(extract_structured_data("Extract SWOT and market share"), inden
 - Deploy on Google Cloud Run or Render for public access.
 - Integrate cost logging and token usage analytics.
 
----
 
-## 🧾 License
-MIT License © 2025 – Developed by Shamanth N.
 
