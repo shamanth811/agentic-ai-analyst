@@ -17,7 +17,7 @@ The **AI Market Analyst** is a multi-agent system that intelligently analyzes ma
 
 ### 1️⃣ Clone the Repository
 ```bash
-git clone https://github.com/<your-username>/agentic-ai-analyst.git
+git clone https://github.com/shamanth811/agentic-ai-analyst.git
 cd agentic-ai-analyst
 ```
 
