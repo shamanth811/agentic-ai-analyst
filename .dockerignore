@@ -1,0 +1,24 @@
+# Ignore local Python environment
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Ignore environment and credentials
+.env
+
+# Ignore data, cache, and embeddings
+chroma_store/
+*.sqlite3
+data_level*
+header.bin
+length.bin
+
+# Ignore system files
+.DS_Store
+Thumbs.db
+
+# Ignore build/output artifacts
+dist/
+build/
+*.egg-info/

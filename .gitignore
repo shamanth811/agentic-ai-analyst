@@ -1,0 +1,21 @@
+# Virtual environment
+venv/
+.env
+
+# Chroma DB & cache
+chroma_store/
+__pycache__/
+*.sqlite3
+*.bin
+*.pkl
+
+# Build & system files
+.DS_Store
+*.log
+*.lock
+*.pyc
+*.pyo
+*.pyd
+
+# Streamlit cache
+.streamlit/
