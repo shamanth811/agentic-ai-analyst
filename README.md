@@ -1,58 +1,57 @@
-# 🤖 AI Market Analyst (Gemini 2.5 Flash + ChromaDB)
+# AI Market Analyst (Gemini 2.5 Flash + ChromaDB)
 
-The **AI Market Analyst** is a multi-agent system that intelligently analyzes market research documents using **Google Gemini 2.5 Flash**, **ChromaDB**, and **SentenceTransformers**. It performs document understanding, summarization, question answering, and structured data extraction — all routed dynamically through an intelligent decider.
+A Streamlit app that answers questions over a market-research document with **Gemini 2.5 Flash**, **ChromaDB** and **sentence-transformers**. A Gemini "decider" reads each query and routes it to one of three tools: retrieval-augmented question answering, summarisation, or schema-constrained JSON extraction.
 
----
+It is a single-document tool that runs on your machine. There is no hosted demo.
 
-## 🧩 Features
-- **LLM Routing System** — Decides automatically between QA, Summary, and Extraction tools.
-- **Retrieval-Augmented Generation (RAG)** — Fetches context chunks from ChromaDB before each query.
-- **Structured JSON Extraction** — Deterministically extracts SWOT and metrics using Gemini schema-guided output.
-- **Streamlit UI** — Interactive web interface for easy document analysis.
-- **Persistent Storage** — ChromaDB with local embedding persistence for reproducibility.
+## Features
 
----
+- **Query routing** — the decider picks QA, summary or extraction for each question.
+- **Retrieval-augmented generation** — context chunks are pulled from ChromaDB before each model call.
+- **Structured JSON extraction** — SWOT and metrics extracted with Gemini's schema-guided output (`response_mime_type="application/json"` plus a response schema).
+- **Streamlit UI** — load a document, build embeddings, ask questions.
+- **Local persistence** — ChromaDB keeps the embeddings on disk between runs.
 
-## ⚙️ Setup & Run Instructions
+## Setup & Run Instructions
 
-### 1️⃣ Clone the Repository
+### 1. Clone the Repository
 ```bash
 git clone https://github.com/shamanth811/agentic-ai-analyst.git
 cd agentic-ai-analyst
 ```
 
-### 2️⃣ Create Virtual Environment
+### 2. Create Virtual Environment
 ```bash
 python -m venv venv
-venv\Scripts\activate  # (on Windows)
-source venv/bin/activate  # (on Mac/Linux)
+venv\Scripts\activate # (on Windows)
+source venv/bin/activate # (on Mac/Linux)
 ```
 
-### 3️⃣ Install Dependencies
+### 3. Install Dependencies
 ```bash
 pip install --no-cache-dir -r requirements.txt
 ```
 
-### 4️⃣ Add Your `.env` File
+### 4. Add Your `.env` File
 Create a `.env` file in the project root:
 ```bash
 GEMINI_API_KEY=your_google_gemini_api_key_here
 ```
 
-### 5️⃣ Run the Streamlit App
+### 5. Run the Streamlit App
 ```bash
 streamlit run app.py
 ```
 Then open [http://localhost:8501](http://localhost:8501) in your browser.
 
-### 6️⃣ Run Individual Tools (for debugging)
+### 6. Run Individual Tools (for debugging)
 ```bash
 python -m tools.qa_tool
 python -m tools.summary_tool
 python -m tools.extraction_tool
 ```
 
-### 7️⃣ (Optional) Run via Docker
+### 7. (Optional) Run via Docker
 ```bash
 docker build -t agentic-ai-analyst .
 docker run -p 8501:8501 --env-file .env -v $(pwd)/chroma_store:/app/chroma_store agentic-ai-analyst
@@ -60,38 +59,31 @@ docker run -p 8501:8501 --env-file .env -v $(pwd)/chroma_store:/app/chroma_store
 
 ---
 
-## 🧠 Design Decisions (Crucial)
+## Design Decisions
 
-### 🔹 Chunking Strategy
-- **Chunk Size:** 250 characters
+### Chunking strategy
+- **Chunk size:** 250 characters
 - **Overlap:** 80 characters
-- **Why:** This balance ensures that each chunk captures coherent market insights (sentences and metrics) while maintaining overlap to avoid cutting important context mid-sentence. Larger chunks reduce retrieval accuracy, and smaller ones cause information loss.
+- **Why:** chosen by hand for documents of this size so each chunk holds roughly a sentence or two plus enough overlap to avoid cutting a claim in half. It is not tuned against a retrieval benchmark.
 
-### 🔹 Embedding Model
-- **Model Used:** `all-MiniLM-L6-v2` (384-dimensional embeddings)
-- **Why:** This model provides a strong tradeoff between semantic accuracy and computational efficiency. It’s small, fast, and widely used for document-level similarity search. For a local offline setup, it avoids API costs while maintaining robust contextual understanding.
+### Embedding model
+- **Model used:** `all-MiniLM-L6-v2` (384-dimensional embeddings)
+- **Why:** it runs locally, so building the index costs nothing in API calls and is fast on CPU.
 
-### 🔹 Vector Database
+### Vector database
 - **Chosen DB:** **ChromaDB**
-- **Why:**
-  - Natively supports embeddings and metadata storage.
-  - Compatible with modern RAG pipelines.
-  - Provides persistence via SQLlite3.
-  - Simple Pythonic API for creating, upserting, and querying.
+- **Why:** embeddings and metadata live in one place, it persists to a local SQLite file, and the query API is small.
 
-### 🔹 Data Extraction Prompt
-- **Goal:** Reliable structured JSON output from Gemini.
-- **Approach:**
-  - Used a schema-guided instruction format with explicit JSON keys.
-  - Included a rule to return `null` or `[]` for missing values instead of omitting fields.
-  - Leveraged Gemini’s `response_mime_type='application/json'` and schema config for deterministic formatting.
-- **Result:** Zero hallucinations, strict adherence to JSON structure, and consistent key naming across runs.
+### Extraction prompt
+- **Goal:** structured JSON output from Gemini.
+- **Approach:** a schema-guided instruction format with explicit keys, a rule to return `null` or `[]` for values the document does not state instead of inventing them, and `response_mime_type="application/json"` with a response schema.
+- **What this does and does not do:** it keeps the JSON shape stable across runs. The values themselves are model output and can still be wrong, so they should be checked against the source document before use.
 
-### 🔹 API Usage
+### API usage
 
 Below are direct API call examples for the three tools — **QA**, **Summary**, and **Extraction**.
 
-#### 1️⃣ Question Answering (QA)
+#### 1. Question Answering (QA)
 ```python
 from tools.qa_tool import answer_question
 print(answer_question("What are Innovate Inc.'s weaknesses?"))
@@ -103,7 +95,7 @@ Innovate Inc.'s weaknesses include slower feature rollout and higher pricing com
 Source: CHUNK 1, CHUNK 2
 ```
 
-#### 2️⃣ Document Summarization
+#### 2. Document Summarization
 ```python
 from tools.summary_tool import summarize_findings
 print(summarize_findings("Summarize Innovate Inc.'s market strategy in 3 lines."))
@@ -115,7 +107,7 @@ Executive Summary:
 Innovate Inc. holds a 12% share in the global AI automation market...
 ```
 
-#### 3️⃣ Structured Data Extraction (JSON)
+#### 3. Structured Data Extraction (JSON)
 ```python
 from tools.extraction_tool import extract_structured_data
 import json
@@ -142,13 +134,19 @@ print(json.dumps(extract_structured_data("Extract SWOT and market share"), inden
 }
 ```
 
+The outputs above are from the sample document in `data/`, not measured results.
+
 ---
 
-## 🧪 Future Enhancements
+## Limitations
+
+- One document at a time, held in `data/` and `chroma_store/` on the local disk.
+- Answer quality is not evaluated: there is no test set or scoring harness, so treat answers as a first pass.
+- Gemini is called once per query, so cost scales with usage and there is no caching.
+
+## Future Enhancements
+
 - Add multi-turn conversational memory (using session history).
 - Enable PDF visualizations with chart extraction.
 - Deploy on Google Cloud Run or Render for public access.
 - Integrate cost logging and token usage analytics.
-
-
-
